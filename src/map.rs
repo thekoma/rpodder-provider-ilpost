@@ -107,6 +107,11 @@ pub(crate) fn parse_date(text: &str) -> Option<DateTime<Utc>> {
 /// percent-encoded, so `è` becomes `%C3%A8` and a space `%20`. The scheme,
 /// host, query and fragment are left as they are. The same URL as ilpostapi's
 /// enclosures keeps an episode the same episode for rpodder.
+///
+/// shortcut: two edge cases differ from Python's `urlparse`/`urlunparse`.
+/// Python leaves `;params` on the last path segment unquoted, and drops an
+/// empty `?` or `#`. Il Post's CDN URLs have neither; if one did, the cost is
+/// one duplicated episode when an ilpostapi feed is adopted.
 pub(crate) fn sanitize_url(url: &str) -> String {
     let path_start = match url.find("://") {
         Some(i) => {
