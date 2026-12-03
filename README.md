@@ -44,21 +44,22 @@ The admin sets them once in rpodder. They arrive with every call, so the plugin 
 
 No error text and no log line carries the email, the password, the token or a response body. The stderr lines carry podcast ids and counts only.
 
+## Il Post's terms
+
+The plugin logs in with one Il Post subscription, the admin's, and rpodder serves its podcasts to the users the admin allows. Whether Il Post's terms allow sharing a subscription that way is between the admin and Il Post. Allow only the people the subscription is meant for.
+
 ## Build and test
 
-The host needs no Rust toolchain: everything runs in Docker, with the SDK checked out next to this repo (`../rpodder-provider-sdk`):
+With a stable Rust toolchain:
 
 ```sh
-d() { docker run --rm --init -v "$PWD":/src -w /src \
-        -v rpodder-claude-cargo-registry:/usr/local/cargo/registry \
-        -v rpodder-provider-ilpost-target:/src/target \
-        -v ~/src/rpodder-provider-sdk:/rpodder-provider-sdk:ro \
-        rpodder-rust-tools:bookworm "$@"; }
-d cargo test --all-features
-d cargo fmt --all -- --check
-d cargo clippy --all-features --all-targets -- -D warnings
-d cargo build --release --bin rpodder-provider-ilpost
+cargo test --all-features
+cargo fmt --all -- --check
+cargo clippy --all-features --all-targets -- -D warnings
+cargo build --release --bin rpodder-provider-ilpost
 ```
+
+Without one, Docker's official image runs the tests and the build, for example `docker run --rm -v "$PWD":/src -w /src rust:bookworm cargo test --all-features`. On each `v*` tag, the release workflow builds static (musl) binaries for amd64 and arm64 and attaches them to the GitHub release.
 
 The tests never reach Il Post: they run against a local [wiremock](https://crates.io/crates/wiremock) server, with hand-written fixtures in `tests/fixtures/` that use ilpostapi's field names and no real data.
 
