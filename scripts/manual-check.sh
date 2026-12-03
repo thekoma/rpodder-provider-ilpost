@@ -20,18 +20,16 @@ for tool in docker jq curl; do
 done
 
 cd "$(dirname "$0")/.."
-sdk="$(cd ../rpodder-provider-sdk && pwd)"
 
 # The debug binary, built as every other cargo command of this repo.
 docker run --rm --init -v "$PWD":/src -w /src \
-  -v rpodder-claude-cargo-registry:/usr/local/cargo/registry \
+  -v rpodder-provider-cargo-registry:/usr/local/cargo/registry \
   -v rpodder-provider-ilpost-target:/src/target \
-  -v "$sdk":/rpodder-provider-sdk:ro \
-  rpodder-rust-tools:bookworm cargo build --bin rpodder-provider-ilpost
+  rust:bookworm cargo build --bin rpodder-provider-ilpost
 
 # The check itself, as the design doc gives it.
 run() { docker run --rm -i -v rpodder-provider-ilpost-target:/src/target \
-          rpodder-rust-tools:bookworm /src/target/debug/rpodder-provider-ilpost; }
+          rust:bookworm /src/target/debug/rpodder-provider-ilpost; }
 req() { jq -nc --argjson id "$1" --arg m "$2" --arg pod "${3:-}" \
   '{jsonrpc: "2.0", id: $id, method: $m,
     params: ({config: {email: env.ILPOST_EMAIL, password: env.ILPOST_PASSWORD}}
