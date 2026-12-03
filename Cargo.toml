@@ -1,0 +1,27 @@
+[package]
+name = "rpodder-provider-ilpost"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+description = "Il Post podcasts for rpodder: a provider plugin, compiled into rpodder or run as an executable"
+repository = "https://github.com/thekoma/rpodder-provider-ilpost"
+readme = "README.md"
+keywords = ["rpodder", "podcast", "ilpost", "plugin"]
+
+[dependencies]
+async-trait = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+reqwest = { version = "0.13", features = ["json", "form", "query"] }
+rpodder-provider-sdk = { path = "../rpodder-provider-sdk" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync", "time"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["io-util", "macros", "rt"] }
+wiremock = "0.6"
+
+[[bin]]
+name = "rpodder-provider-ilpost"
+path = "src/main.rs"

@@ -1,0 +1,104 @@
+{
+  "head": { "data": { "total": 4, "pg": 1, "hits": 500 } },
+  "data": [
+    {
+      "id": 1002,
+      "title": "Secondo episodio",
+      "description": "",
+      "content_html": "<p>Secondo episodio con contenuto.</p>",
+      "summary": "",
+      "episode_raw_url": "https://cdn.ilpost.it/ep2.mp3",
+      "author": "Marco Rossi",
+      "image": "",
+      "share_url": "",
+      "slug": "secondo-episodio",
+      "date": "2026-03-21T08:00:00+01:00",
+      "milliseconds": 900000,
+      "size": "1234",
+      "special": 0,
+      "parent": {
+        "id": 99,
+        "title": "Il Podcast Test",
+        "description": "Un podcast di test per le integrazioni.",
+        "author": "Marco Rossi",
+        "image": "https://cdn.ilpost.it/podcast-test.jpg",
+        "share_url": "https://www.ilpost.it/podcasts/test",
+        "slug": "il-podcast-test"
+      }
+    },
+    {
+      "id": 1001,
+      "title": "Primo episodio",
+      "description": "Descrizione breve",
+      "content_html": "<p>Contenuto <strong>HTML</strong> del primo episodio.</p>",
+      "summary": "Riassunto primo episodio",
+      "episode_raw_url": "https://cdn.ilpost.it/ep1.mp3",
+      "author": "Marco Rossi",
+      "image": "https://cdn.ilpost.it/ep1.jpg",
+      "share_url": "https://www.ilpost.it/episodes/ep1",
+      "slug": "primo-episodio",
+      "date": "2026-03-20T08:00:00+01:00",
+      "milliseconds": 1800999,
+      "size": 1234,
+      "special": 0,
+      "parent": {
+        "id": 99,
+        "title": "Il Podcast Test",
+        "description": "Un podcast di test per le integrazioni.",
+        "author": "Marco Rossi",
+        "image": "https://cdn.ilpost.it/podcast-test.jpg",
+        "share_url": "https://www.ilpost.it/podcasts/test",
+        "slug": "il-podcast-test"
+      }
+    },
+    {
+      "id": 1004,
+      "title": "Episodio senza data",
+      "description": "Un episodio senza data",
+      "content_html": "",
+      "summary": "",
+      "episode_raw_url": "https://cdn.ilpost.it/2026/03/23/caffè … ep4.mp3",
+      "author": "",
+      "image": "",
+      "share_url": "",
+      "slug": "episodio-senza-data",
+      "date": null,
+      "milliseconds": 300000,
+      "size": "abc",
+      "special": 0,
+      "parent": {
+        "id": 99,
+        "title": "Il Podcast Test",
+        "description": "Un podcast di test per le integrazioni.",
+        "author": "Marco Rossi",
+        "image": "https://cdn.ilpost.it/podcast-test.jpg",
+        "share_url": "https://www.ilpost.it/podcasts/test",
+        "slug": "il-podcast-test"
+      }
+    },
+    {
+      "id": 1003,
+      "title": "Episodio bonus",
+      "description": "Un episodio speciale",
+      "content_html": "",
+      "summary": "Bonus",
+      "episode_raw_url": "https://cdn.ilpost.it/ep3.mp3",
+      "author": "",
+      "image": "",
+      "share_url": "https://www.ilpost.it/episodes/ep3",
+      "slug": "episodio-bonus",
+      "date": "2026-03-22T10:00:00",
+      "milliseconds": 600000,
+      "special": 1,
+      "parent": {
+        "id": 99,
+        "title": "Il Podcast Test",
+        "description": "Un podcast di test per le integrazioni.",
+        "author": "Marco Rossi",
+        "image": "https://cdn.ilpost.it/podcast-test.jpg",
+        "share_url": "https://www.ilpost.it/podcasts/test",
+        "slug": "il-podcast-test"
+      }
+    }
+  ]
+}

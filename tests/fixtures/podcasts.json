@@ -1,0 +1,64 @@
+{
+  "head": {
+    "exec_time": 0.012,
+    "status": 200,
+    "data": { "total": 3, "pg": 1, "hits": 500 }
+  },
+  "data": [
+    {
+      "id": 99,
+      "author": "Marco Rossi",
+      "description": "Un podcast di test per le integrazioni.",
+      "title": "Il Podcast Test",
+      "image": "https://cdn.ilpost.it/podcast-test.jpg",
+      "image_web": "https://cdn.ilpost.it/podcast-test-web.jpg",
+      "object": "podcast",
+      "count": 4,
+      "slug": "il-podcast-test",
+      "url": null,
+      "share_url": "https://www.ilpost.it/podcasts/test",
+      "meta": {
+        "gift": 0,
+        "gift_all": 0,
+        "pushnotification": 1,
+        "chronological": 1,
+        "order": 1,
+        "robot": "off",
+        "sponsored": 0,
+        "cyclicality": "da-lunedi-a-venerdi",
+        "evidenza": "periodico",
+        "cyclicalitytype": "periodico",
+        "background_color": "#FFFFFF"
+      },
+      "access_level": "all"
+    },
+    {
+      "id": 100,
+      "author": "Giulia Bianchi",
+      "description": "Il secondo podcast di prova.",
+      "title": "Secondo Podcast",
+      "image": "https://cdn.ilpost.it/secondo.jpg",
+      "image_web": "https://cdn.ilpost.it/secondo-web.jpg",
+      "object": "podcast",
+      "count": 12,
+      "slug": "secondo-podcast",
+      "url": "https://www.ilpost.it/podcasts/secondo",
+      "meta": { "order": 2, "robot": "off" },
+      "access_level": "subscriber"
+    },
+    {
+      "id": 101,
+      "author": "",
+      "description": "",
+      "title": "Podcast senza link",
+      "image": "",
+      "image_web": "",
+      "object": "podcast",
+      "count": 1,
+      "slug": "podcast-senza-link",
+      "url": null,
+      "meta": { "order": 3 },
+      "access_level": "registered"
+    }
+  ]
+}
