@@ -22,9 +22,9 @@ const PATH_SAFE: &[u8] = b"/:@!$&'()*+,;=-._~";
 pub(crate) fn podcast(raw: RawPodcast) -> ProviderPodcast {
     ProviderPodcast {
         id: raw.id,
-        title: raw.title.unwrap_or_default(),
+        title: raw.title.map(decode_entities).unwrap_or_default(),
         description: raw.description.unwrap_or_default(),
-        author: non_empty(raw.author),
+        author: non_empty(raw.author.map(decode_entities)),
         image: non_empty(raw.image),
         link: non_empty(raw.share_url).or_else(|| non_empty(raw.url)),
         language: Some(LANGUAGE.to_owned()),
@@ -35,7 +35,7 @@ pub(crate) fn episode(raw: RawEpisode) -> ProviderEpisode {
     let share_url = non_empty(raw.share_url);
     ProviderEpisode {
         id: raw.id,
-        title: raw.title.unwrap_or_default(),
+        title: raw.title.map(decode_entities).unwrap_or_default(),
         description: non_empty(raw.content_html)
             .or(raw.description)
             .unwrap_or_default(),
@@ -137,6 +137,19 @@ pub(crate) fn sanitize_url(url: &str) -> String {
     }
     out.push_str(&url[path_end..]);
     out
+}
+
+/// A plain-text field (a title, an author) with its HTML character references
+/// decoded once: Il Post's API sends `’` as `&#8217;` and `&` as `&amp;` or
+/// `&#038;`. Only references that end with `;` and name a valid character are
+/// decoded; anything else is kept as it is. Descriptions are HTML for rpodder
+/// and keep their references.
+fn decode_entities(text: String) -> String {
+    if text.contains('&') {
+        html_escape::decode_html_entities(&text).into_owned()
+    } else {
+        text
+    }
 }
 
 /// None for a missing, empty or blank string, as Python's `or` treats "".
@@ -257,6 +270,94 @@ mod tests {
         );
         let since = utc("2026-03-21T07:00:00Z");
         assert_eq!(ids(&newest_first(episodes, Some(since))), ["c", "b", "x"]);
+    }
+
+    fn raw_episode(value: serde_json::Value) -> RawEpisode {
+        serde_json::from_value(value).expect("read")
+    }
+
+    fn raw_podcast(value: serde_json::Value) -> RawPodcast {
+        serde_json::from_value(value).expect("read")
+    }
+
+    #[test]
+    fn episode_titles_decode_html_entities() {
+        // Titles as Il Post's API sends them (seen in a sync of its podcasts),
+        // then named and hexadecimal references.
+        let cases = [
+            (
+                "Ep. 1342 – L&#8217;importanza dei numeri primi e le altre storie di oggi",
+                "Ep. 1342 – L’importanza dei numeri primi e le altre storie di oggi",
+            ),
+            (
+                "Alta Resa &#8211; Speciale GTA6",
+                "Alta Resa – Speciale GTA6",
+            ),
+            (
+                "Cosa pensiamo di H&#038;M cioè Harry e Meghan",
+                "Cosa pensiamo di H&M cioè Harry e Meghan",
+            ),
+            ("Tamarrate &amp; sgommate", "Tamarrate & sgommate"),
+            (
+                "Ep. 171 – Il plurilinguismo è un problema&#8230; o forse no",
+                "Ep. 171 – Il plurilinguismo è un problema… o forse no",
+            ),
+            (
+                "&#8220;Citazione&#8221; e &quot;altro&quot;&hellip; d&#x2019;oggi",
+                "“Citazione” e \"altro\"… d’oggi",
+            ),
+        ];
+        for (title, expected) in cases {
+            let raw = raw_episode(serde_json::json!({"id": 1, "title": title}));
+            assert_eq!(episode(raw).title, expected, "{title}");
+        }
+    }
+
+    #[test]
+    fn podcast_title_and_author_decode_html_entities() {
+        let raw = raw_podcast(serde_json::json!({
+            "id": 1,
+            "title": "Tamarrate &amp; sgommate",
+            "author": "Matteo Bordone &#038; Francesco Costa",
+        }));
+        let podcast = podcast(raw);
+        assert_eq!(podcast.title, "Tamarrate & sgommate");
+        assert_eq!(
+            podcast.author.as_deref(),
+            Some("Matteo Bordone & Francesco Costa")
+        );
+    }
+
+    #[test]
+    fn text_that_is_not_an_entity_is_kept() {
+        // A bare `&`, an unknown name, a reference without its `;`, an invalid
+        // number; a double-encoded reference is decoded once.
+        for (title, expected) in [
+            ("Q&A con AT&T", "Q&A con AT&T"),
+            (
+                "&nonesiste; e &amp senza punto e virgola",
+                "&nonesiste; e &amp senza punto e virgola",
+            ),
+            ("&#0; e &#xZZ;", "&#0; e &#xZZ;"),
+            ("L&amp;#8217;eco", "L&#8217;eco"),
+        ] {
+            let raw = raw_episode(serde_json::json!({"id": 1, "title": title}));
+            assert_eq!(episode(raw).title, expected, "{title}");
+        }
+    }
+
+    #[test]
+    fn descriptions_keep_their_html() {
+        // Descriptions are HTML for rpodder: its feed sends them as such and
+        // its web UI reads them through the DOM, which decodes the entities.
+        // Decoding them here would turn `&lt;` into markup.
+        let html = "<p>L&#8217;HTML &amp; il codice &lt;b&gt;</p>";
+        let raw = raw_episode(serde_json::json!({"id": 1, "content_html": html}));
+        assert_eq!(episode(raw).description, html);
+        let raw = raw_episode(serde_json::json!({"id": 1, "description": html}));
+        assert_eq!(episode(raw).description, html);
+        let raw = raw_podcast(serde_json::json!({"id": 1, "description": html}));
+        assert_eq!(podcast(raw).description, html);
     }
 
     #[test]

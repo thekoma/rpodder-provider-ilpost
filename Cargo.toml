@@ -1,6 +1,6 @@
 [package]
 name = "rpodder-provider-ilpost"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 description = "Il Post podcasts for rpodder: a provider plugin, compiled into rpodder or run as an executable"
@@ -11,6 +11,7 @@ keywords = ["rpodder", "podcast", "ilpost", "plugin"]
 [dependencies]
 async-trait = "0.1"
 chrono = { version = "0.4", features = ["serde"] }
+html-escape = "0.3"
 reqwest = { version = "0.13", features = ["json", "form", "query"] }
 rpodder-provider-sdk = { git = "https://github.com/thekoma/rpodder-provider-sdk", tag = "v0.2.0" }
 serde = { version = "1", features = ["derive"] }
