@@ -6,7 +6,7 @@ mod common;
 use chrono::{DateTime, Utc};
 use common::*;
 use rpodder_provider_ilpost::IlPost;
-use rpodder_provider_sdk::{Media, Provider, ProviderEpisode, serve_io};
+use rpodder_provider_sdk::{Media, MediaRequest, Provider, ProviderEpisode, serve_io};
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use wiremock::matchers::{header, method, path, query_param};
@@ -247,6 +247,16 @@ async fn items_without_a_usable_id_are_skipped() {
     );
 }
 
+fn media_request(podcast: &str, episode: &str, dest: impl AsRef<std::path::Path>) -> MediaRequest {
+    MediaRequest {
+        podcast: podcast.to_owned(),
+        episode: episode.to_owned(),
+        dest: dest.as_ref().to_path_buf(),
+        max_bytes: None,
+        max_rate: None,
+    }
+}
+
 #[tokio::test]
 async fn media_answers_the_audio_url() {
     let server = MockServer::start().await;
@@ -257,7 +267,7 @@ async fn media_answers_the_audio_url() {
     let dest = dest.path().join("audio");
 
     let media = ilpost
-        .media(&config(), PODCAST, "1004", &dest)
+        .media(&config(), &media_request(PODCAST, "1004", &dest))
         .await
         .expect("media");
     assert_eq!(
@@ -270,7 +280,7 @@ async fn media_answers_the_audio_url() {
     assert!(!dest.exists(), "nothing is written to dest");
 
     let error = ilpost
-        .media(&config(), PODCAST, "999", &dest)
+        .media(&config(), &media_request(PODCAST, "999", &dest))
         .await
         .expect_err("an unknown episode");
     assert_error(&error, "bad_request", "unknown episode");
@@ -289,7 +299,7 @@ async fn media_stops_paging_when_it_finds_the_episode() {
         .await;
 
     let media = provider(&server)
-        .media(&config(), "5", "321", std::path::Path::new("/nonexistent"))
+        .media(&config(), &media_request("5", "321", "/nonexistent"))
         .await
         .expect("media");
     assert_eq!(

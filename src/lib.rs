@@ -14,12 +14,11 @@ mod map;
 mod wire;
 
 use std::collections::HashSet;
-use std::path::Path;
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use rpodder_provider_sdk::{
-    CONTRACT_MAJOR, Config, ConfigField, Describe, FieldKind, Media, Provider, ProviderEpisode,
+    Config, ConfigField, Describe, FieldKind, Media, MediaRequest, Provider, ProviderEpisode,
     ProviderError, ProviderPodcast,
 };
 use serde_json::Value;
@@ -94,20 +93,18 @@ fn describe() -> Describe {
         label: label.to_owned(),
         kind,
         required: true,
-        help: None,
-        default: None,
-        options: Vec::new(),
+        ..ConfigField::default()
     };
     Describe {
         id: "ilpost".to_owned(),
         name: "Il Post".to_owned(),
         version: env!("CARGO_PKG_VERSION").to_owned(),
-        contract: CONTRACT_MAJOR,
         config_version: 1,
         config: vec![
             field("email", "Email", FieldKind::Text),
             field("password", "Password", FieldKind::Secret),
         ],
+        ..Describe::default()
     }
 }
 
@@ -210,14 +207,9 @@ impl Provider for IlPost {
 
     /// The podcast's episodes are paged until `episode` is found; the answer
     /// is its audio URL, the one `episodes` returns. Nothing is written to
-    /// `dest`.
-    async fn media(
-        &self,
-        config: &Config,
-        podcast: &str,
-        episode: &str,
-        _dest: &Path,
-    ) -> Result<Media, ProviderError> {
+    /// `request.dest`.
+    async fn media(&self, config: &Config, request: &MediaRequest) -> Result<Media, ProviderError> {
+        let (podcast, episode) = (request.podcast.as_str(), request.episode.as_str());
         let credentials = Credentials::from_config(config)?;
         let target = Target::Podcast(podcast);
         let mut skipped = Skipped::new(target);
