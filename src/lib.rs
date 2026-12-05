@@ -19,7 +19,7 @@ use std::time::Duration;
 use chrono::{DateTime, Utc};
 use rpodder_provider_sdk::{
     Config, ConfigField, Describe, FieldKind, Media, MediaRequest, Provider, ProviderEpisode,
-    ProviderError, ProviderPodcast,
+    ProviderError, ProviderPodcast, icon_data_uri,
 };
 use serde_json::Value;
 use tokio::sync::Mutex;
@@ -104,6 +104,10 @@ fn describe() -> Describe {
             field("email", "Email", FieldKind::Text),
             field("password", "Password", FieldKind::Secret),
         ],
+        icon: Some(icon_data_uri(
+            "image/png",
+            include_bytes!("../assets/icon.png"),
+        )),
         ..Describe::default()
     }
 }
@@ -241,7 +245,7 @@ impl Provider for IlPost {
 
 #[cfg(test)]
 mod tests {
-    use rpodder_provider_sdk::validate_describe;
+    use rpodder_provider_sdk::{parse_icon, validate_describe};
 
     use super::*;
 
@@ -266,6 +270,13 @@ mod tests {
                 ("password", "Password", FieldKind::Secret, true),
             ]
         );
+    }
+
+    #[test]
+    fn describe_declares_a_png_icon() {
+        let icon = IlPost::new().describe().icon.expect("an icon");
+        let parsed = parse_icon(&icon).expect("rpodder accepts the icon");
+        assert_eq!(parsed.content_type, "image/png");
     }
 
     #[test]

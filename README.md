@@ -18,6 +18,10 @@ It implements the contract of [`rpodder-provider-sdk`](https://github.com/thekom
 
 The admin sets them once in rpodder. They arrive with every call, so the plugin keeps no configuration of its own.
 
+## Icon
+
+`describe` declares `assets/icon.png` (64×64, from `assets/icon.svg`), which rpodder shows beside the plugin's name and after the titles of its podcasts. It is a neutral mark drawn for rpodder, not Il Post's logo: Lucide's "audio-lines" bars (ISC License, whose full notice is in the SVG) on a dark square. To redraw it, edit the SVG and render it with `rsvg-convert -w 64 -h 64 assets/icon.svg -o assets/icon.png`.
+
 ## How it talks to Il Post
 
 - **Login**: `POST https://api-prod.ilpost.it/user/v1/auth/login` with the form `username`, `password`. The token is at `data.data.token`. It is kept for 2 hours and reused only while the email and the password equal the call's own, so a changed password logs in again at once. `check` is this login, cached or fresh.
